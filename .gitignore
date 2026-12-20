@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+lostfound.db
+.pytest_cache/
+server/tests/__pycache__/
+web/node_modules/
+web/dist/
+.DS_Store
+*.log
