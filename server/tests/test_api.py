@@ -223,3 +223,19 @@ def test_admin_category_permission(client):
     assert client.post("/api/categories", json={"name": "运动器材"}, headers=auth(admin)).status_code == 400
     names = [c["name"] for c in client.get("/api/categories").json()["categories"]]
     assert "运动器材" in names
+
+
+def test_apply_claim_rejected_hint_by_status(client):
+    owner = register(client, "amber")
+    first = register(client, "blake")
+    late = register(client, "casey")
+    item = new_item(client, owner)
+    claim = client.post(f"/api/items/{item['id']}/claims", json={"note": "先到"}, headers=auth(first)).json()
+    client.post(f"/api/claims/{claim['id']}/approve", headers=auth(owner))
+
+    resp = client.post(f"/api/items/{item['id']}/claims", json={"note": "后到"}, headers=auth(late))
+    assert resp.status_code == 400 and "已有认领人" in resp.json()["error"]
+
+    client.post(f"/api/claims/{claim['id']}/complete", headers=auth(owner))
+    done = client.post(f"/api/items/{item['id']}/claims", json={"note": "再试"}, headers=auth(late))
+    assert done.status_code == 400 and "已完成归还" in done.json()["error"]
