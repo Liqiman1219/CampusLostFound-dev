@@ -51,6 +51,14 @@ def apply_claim(db: Session, item: Item, applicant: User, data: ClaimIn) -> Clai
     if applicant.id == item.owner_id:
         raise ValueError("不能认领自己发布的启事")
     if item.status != "published":
+        reasons = {
+            "claiming": "该启事已有认领人，正在等待归还完成",
+            "completed": "该启事已完成归还",
+            "closed": "该启事已下架，不再接受申请",
+        }
+        detail = reasons.get(item.status)
+        if detail:
+            raise ValueError(f"该启事当前不接受认领申请：{detail}")
         raise ValueError("该启事当前不接受认领申请，请查看其他尚在展示中的启事")
     existing = db.scalars(
         select(Claim).where(
