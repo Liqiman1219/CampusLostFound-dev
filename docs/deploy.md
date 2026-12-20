@@ -21,8 +21,7 @@ node -v    # 期望 v20.x
 
 ```bash
 sudo mkdir -p /opt && cd /opt
-sudo git clone https://github.com/RangerCao/CampusLostFound-dev.git
-# 仓库转给本人后把上面的 RangerCao 换成对应账号
+sudo git clone https://github.com/Liqiman1219/CampusLostFound-dev.git
 sudo chown -R $USER:$USER /opt/CampusLostFound-dev
 cd /opt/CampusLostFound-dev
 
